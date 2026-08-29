@@ -1,0 +1,417 @@
+/* ============================================================
+   FOSSIL GUESSER — tema "sítio de escavação"
+   ============================================================ */
+
+:root {
+  --solo-profundo: #221812;
+  --estrato-1: #3a2a1c;
+  --estrato-2: #55402b;
+  --estrato-3: #7a5f42;
+  --marfim-osso: #ede2c8;
+  --ambar: #d98d3d;
+  --ambar-claro: #f0ac5f;
+  --musgo: #7a9b5e;
+  --oxido: #b3492f;
+
+  --fonte-placa: "Bitter", Georgia, serif;
+  --fonte-corpo: "Work Sans", system-ui, sans-serif;
+  --fonte-mono: "Space Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--fonte-corpo);
+  background-color: var(--solo-profundo);
+  background-image:
+    radial-gradient(ellipse at 20% -10%, rgba(217, 141, 61, 0.10), transparent 45%),
+    radial-gradient(ellipse at 90% 110%, rgba(122, 95, 66, 0.18), transparent 50%);
+  color: var(--marfim-osso);
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 60px;
+  margin: 0;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 520px;
+  width: 100%;
+}
+
+/* ============================================================
+   PLACA / CABEÇALHO
+   ============================================================ */
+.placa {
+  text-align: center;
+  padding: 22px 18px 26px;
+  margin-bottom: 22px;
+  position: relative;
+}
+
+.placa::after {
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ambar), transparent);
+}
+
+.placa-topo {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.selo {
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid var(--estrato-3);
+  border-radius: 3px;
+  color: var(--marfim-osso);
+  opacity: 0.85;
+}
+
+.selo-ambar {
+  border-color: var(--ambar);
+  color: var(--ambar-claro);
+}
+
+.placa h1 {
+  font-family: var(--fonte-placa);
+  font-weight: 800;
+  font-size: 2.4rem;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.placa h1 span { color: var(--ambar); }
+
+.subtitulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--estrato-3);
+  margin: 6px 0 18px;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   PLACARES
+   ============================================================ */
+.placares {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.placar-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+
+.placar-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--estrato-3);
+}
+
+.placar-item strong {
+  font-family: var(--fonte-placa);
+  font-size: 1.5rem;
+  color: var(--marfim-osso);
+}
+
+.placar-divisor {
+  width: 1px; height: 28px; background: var(--estrato-2);
+}
+
+/* ============================================================
+   CARTÃO PRINCIPAL
+   ============================================================ */
+#game-card {
+  position: relative; /* FUNDAMENTAL para a tag flutuar */
+  background-color: var(--estrato-1);
+  border: 1px solid var(--estrato-2);
+  border-radius: 10px;
+  padding: 30px 20px 24px; /* Mais espaço no topo para não bater na tag */
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================================
+   TAG LOCALIZAÇÃO (GLOBO FLUTUANTE)
+   ============================================================ */
+.tag-localizacao {
+  position: absolute;
+  top: -14px;
+  right: 18px;
+  z-index: 10;
+  
+  background-color: var(--solo-profundo);
+  border: 1px solid var(--estrato-3);
+  border-radius: 4px;
+  padding: 4px 12px;
+  
+  font-family: var(--fonte-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--marfim-osso);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+#pais-nome {
+  color: var(--ambar-claro);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   CABEÇALHO DA FICHA
+   ============================================================ */
+.ficha-cabecalho {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed var(--estrato-2);
+  padding-bottom: 12px;
+}
+
+.ficha-rotulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ambar);
+  white-space: nowrap;
+}
+
+#descoberta-titulo {
+  font-family: var(--fonte-placa);
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin: 0;
+  color: var(--marfim-osso);
+}
+
+/* ============================================================
+   PISTAS
+   ============================================================ */
+#pistas-container {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 16px;
+}
+
+.pista {
+  position: relative;
+  padding: 14px 14px 12px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--marfim-osso);
+  clip-path: polygon(
+    0% 6px, 3% 0%, 8% 5px, 14% 0%, 21% 4px, 28% 0%, 35% 5px, 42% 1px, 
+    50% 4px, 58% 0%, 65% 5px, 72% 0%, 79% 4px, 86% 0%, 93% 5px, 100% 0%,
+    100% 100%, 0% 100%
+  );
+  animation: escavar 0.45s ease-out;
+}
+
+@keyframes escavar {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pista:nth-of-type(1) { background: var(--estrato-1); padding-top: 18px; }
+.pista:nth-of-type(2) { background: #47341f; }
+.pista:nth-of-type(3) { background: #543d24; }
+.pista:nth-of-type(4) { background: #63482a; }
+.pista:nth-of-type(n+5) { background: var(--estrato-3); }
+
+.pista-numero {
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  color: var(--ambar-claro);
+  display: block;
+  margin-bottom: 3px;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   BOTÃO ESCOVAR
+   ============================================================ */
+.btn-escovar {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--estrato-3);
+  color: var(--marfim-osso);
+  font-family: var(--fonte-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-escovar:hover {
+  background-color: var(--estrato-2);
+  border-color: var(--ambar);
+}
+
+.icone-escova { display: inline-block; margin-right: 6px; }
+
+/* ============================================================
+   ENTRADA DE RESPOSTA
+   ============================================================ */
+.input-section {
+  display: flex; gap: 10px; margin-bottom: 14px;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--estrato-2);
+  background: var(--solo-profundo);
+  color: var(--marfim-osso);
+  font-family: var(--fonte-corpo);
+  font-size: 0.95rem;
+}
+
+input::placeholder { color: var(--estrato-3); }
+input:focus-visible { outline: 2px solid var(--ambar); outline-offset: 1px; }
+
+input.input-erro {
+  border-color: var(--oxido);
+  animation: tremor 0.35s ease;
+}
+
+@keyframes tremor {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* ============================================================
+   BOTÕES
+   ============================================================ */
+button {
+  padding: 12px 18px;
+  background-color: var(--ambar);
+  color: var(--solo-profundo);
+  font-family: var(--fonte-corpo);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+button:hover { background-color: var(--ambar-claro); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 2px solid var(--marfim-osso); outline-offset: 2px; }
+
+/* ============================================================
+   TENTATIVAS
+   ============================================================ */
+.ferramentas-restantes {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--fonte-mono); font-size: 0.68rem;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--estrato-3); margin-bottom: 4px;
+}
+
+.pontos-tentativa { display: flex; gap: 5px; }
+
+.pontos-tentativa .ponto {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--ambar); display: inline-block;
+}
+
+.pontos-tentativa .ponto.gasto {
+  background: transparent; border: 1px solid var(--estrato-3);
+}
+
+.cronometro-rodada {
+  margin-left: auto;
+  font-family: var(--fonte-mono);
+  font-size: 0.68rem;
+  color: var(--estrato-3);
+  white-space: nowrap;
+}
+
+#cronometro-valor {
+  color: var(--ambar-claro);
+}
+
+/* ============================================================
+   FEEDBACK
+   ============================================================ */
+#feedback {
+  margin-top: 14px; padding: 14px; border-radius: 6px;
+  font-size: 0.92rem; line-height: 1.5; white-space: pre-line;
+  border-left: 4px solid transparent;
+}
+
+.acerto { background-color: rgba(122, 155, 94, 0.15); border-left-color: var(--musgo); }
+.erro { background-color: rgba(179, 73, 47, 0.15); border-left-color: var(--oxido); }
+
+/* ============================================================
+   BOTÃO PRÓXIMA RODADA
+   ============================================================ */
+.btn-proxima { width: 100%; margin-top: 14px; background-color: var(--musgo); color: #16210f; }
+.btn-proxima:hover { background-color: #8fb571; }
+.oculto { display: none !important; }
+
+/* ============================================================
+   RODAPÉ FIXO
+   ============================================================ */
+.rodape {
+  position: fixed; bottom: 0; left: 0; width: 100%; height: 44px;
+  display: flex; align-items: center; background: var(--estrato-1);
+  border-top: 1px solid var(--estrato-2); overflow: hidden;
+  z-index: 1000; font-family: var(--fonte-mono); font-size: 0.68rem;
+}
+
+.rodape-label {
+  flex-shrink: 0; height: 100%; display: flex; align-items: center;
+  padding: 0 22px; background: var(--estrato-2); color: var(--ambar-claro);
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em;
+}
+
+.rodape-ticker { flex: 1; overflow: hidden; white-space: nowrap; }
+.rodape-texto {
+  display: inline-block; padding-left: 100%; color: var(--estrato-3);
+  animation: passar-curiosidade 25s linear infinite;
+}
+
+@keyframes passar-curiosidade {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+/* ============================================================
+   RESPONSIVO E ACESSIBILIDADE
+   ============================================================ */
+@media (max-width: 420px) {
+  .placa h1 { font-size: 1.9rem; }
+  .input-section { flex-direction: column; }
+  #game-card { padding: 22px 14px 20px; }
+  .rodape { height: 38px; margin-top: 16px; }
+  .rodape-label { padding: 0 9px; font-size: 0.55rem; }
+  .rodape-texto { font-size: 0.62rem; animation-duration: 18s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input.input-erro, .pista { animation: none; }
+  button { transition: none; }
+  .rodape-texto { animation: none; padding-left: 10px; }
+}

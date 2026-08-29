@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Fossil Guesser 🦴</title>
+
+  <meta
+    name="description"
+    content="Escave camada por camada e adivinhe a descoberta fóssil antes que o tempo (e as tentativas) acabem."
+  >
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- ==================== CABEÇALHO ==================== -->
+    <header class="placa">
+      <div class="placa-topo">
+        <span class="selo">SÍTIO ATIVO</span>
+        <span class="selo selo-ambar" id="rodada-num">#001</span>
+      </div>
+
+      <h1>Fossil<span>Guesser</span></h1>
+
+      <p class="subtitulo">
+        escave as pistas. nomeie a descoberta.
+      </p>
+
+      <div class="placares">
+        <div class="placar-item">
+          <span class="placar-rotulo">Pontos</span>
+          <strong id="pontuacao">0</strong>
+        </div>
+
+        <div class="placar-divisor" aria-hidden="true"></div>
+
+        <div class="placar-item" title="partidas vencidas seguidas (reinicia se perder)">
+          <span class="placar-rotulo">Sequência</span>
+          <strong id="sequencia">0</strong>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- ==================== JOGO ==================== -->
+    <main id="game-card">
+
+      <div class="ficha-cabecalho">
+        <span class="ficha-rotulo">Escavação</span>
+        <h2 id="descoberta-titulo">carregando…</h2>
+      </div>
+
+
+      <!-- PISTAS -->
+      <div id="pistas-container" aria-live="polite"></div>
+
+
+      <!-- BOTÃO DE REVELAR -->
+      <button
+        id="btn-revelar"
+        class="btn-escovar"
+      >
+        <span class="icone-escova" aria-hidden="true">🖌</span>
+        escovar próxima camada
+      </button>
+
+
+      <!-- RESPOSTA -->
+      <div class="input-section">
+        <input
+          type="text"
+          id="resposta-input"
+          placeholder="nome da espécie ou animal…"
+          autocomplete="off"
+        >
+
+        <button
+          id="btn-confirmar"
+        >
+          confirmar
+        </button>
+      </div>
+
+
+      <!-- CHANCES / VIDAS -->
+      <div class="ferramentas-restantes">
+        <span>chances restantes</span>
+
+        <div
+          id="tentativas-pontos"
+          class="pontos-tentativa"
+          role="status"
+          aria-label="chances restantes"
+        ></div>
+
+        <span id="tentativas" class="oculto">3</span>
+
+        <span class="cronometro-rodada" title="tempo de reação — bônus só vale até a 2ª pista">
+          ⏱ <span id="cronometro-valor">0.0s</span>
+        </span>
+      </div>
+
+
+      <!-- FEEDBACK -->
+      <div
+        id="feedback"
+        class="oculto"
+      ></div>
+
+
+      <!-- PRÓXIMA RODADA -->
+      <button
+        id="btn-proxima"
+        class="oculto btn-proxima"
+      >
+        próxima escavação →
+      </button>
+
+    </main>
+
+
+    <!-- ==================== CURIOSIDADE ==================== -->
+    <footer class="rodape">
+      <div class="rodape-label">
+        🦴 CURIOSIDADE
+      </div>
+
+      <div class="rodape-ticker">
+        <div class="rodape-texto">
+          O Archaeopteryx apresenta uma combinação de características encontradas em dinossauros terópodes e aves.
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="/static/game.js"></script>
+
+</body>
+</html>
