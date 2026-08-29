@@ -2,10 +2,6 @@ const MAX_TENTATIVAS = 3;
 
 // ------------------------------------------------------------------
 // COMPOSIÇÃO FIXA DA PARTIDA
-//
-// Cada partida agora tem exatamente 10 rodadas, sempre nessa mesma
-// composição por dificuldade (da mais fácil pra mais difícil):
-//   3 fácil, 2 médio, 2 médio-difícil, 2 difícil, 1 muito difícil
 // ------------------------------------------------------------------
 const COMPOSICAO_PARTIDA = [
   { nivel: "facil",         quantidade: 3 },
@@ -17,12 +13,6 @@ const COMPOSICAO_PARTIDA = [
 
 // ------------------------------------------------------------------
 // BÔNUS DE VELOCIDADE (tempo de reação)
-//
-// Faixas combinadas: até 1s = +40, até 2s = +20, até 3s = +10.
-// Acima de 5s não vale mais nada. Os valores de 4s e 5s não foram
-// especificados — usei uma queda suave (5 e 2) só pra não ter um
-// degrau brusco de 10 pra 0; ajusta fácil se quiser outro número.
-// Só vale enquanto NO MÁXIMO a 2ª pista estiver revelada.
 // ------------------------------------------------------------------
 function calcularBonusVelocidade(segundos) {
   if (segundos <= 1) return 40;
@@ -38,10 +28,10 @@ let itemAtual = null;
 let indicePistaAtual = 0;
 let tentativasRestantes = MAX_TENTATIVAS;
 let pontuacaoTotal = 0;
-let sequencia = 0;          // agora = partidas vencidas seguidas
-let rodadaAtual = 0;        // 1..10 dentro da partida corrente
-let filaPartida = [];       // os 10 itens sorteados pra essa partida, em ordem
-let estadoPartida = 'jogando'; // 'jogando' | 'vencida' | 'perdida'
+let sequencia = 0;
+let rodadaAtual = 0;
+let filaPartida = [];
+let estadoPartida = 'esperando_inicio'; // Atualizado para esperar o botão jogar
 let inicioRodadaTimestamp = 0;
 let intervaloCronometro = null;
 
@@ -73,7 +63,9 @@ async function carregarJogo() {
       throw new Error('lista de descobertas vazia');
     }
     configurarAtalhos();
-    iniciarNovaPartida();
+    
+    // Removido iniciarNovaPartida(); para aguardar o clique no botão "Jogar"
+    
   } catch (erro) {
     console.error('Falha ao carregar o jogo:', erro);
     titulo.innerText = 'não foi possível carregar';
@@ -106,7 +98,6 @@ function iniciarNovaPartida() {
 
 function proximaRodada() {
   if (rodadaAtual >= filaPartida.length) {
-    // segurança: não deveria acontecer (fim de partida é tratado em validarResposta)
     iniciarNovaPartida();
     return;
   }
@@ -260,7 +251,7 @@ function atualizarPontosTentativa() {
     ponto.className = i < tentativasRestantes
       ? 'ponto-tentativa ativo'
       : 'ponto-tentativa gasto';
-    ponto.innerText = '❤️';
+    ponto.innerText = '❤️'; // Usa o emoji de coração
     container.appendChild(ponto);
   }
 }
@@ -276,6 +267,12 @@ function atualizarPlacar() {
 // ------------------------------------------------------------------
 // EVENT LISTENERS E INICIALIZAÇÃO
 // ------------------------------------------------------------------
+
+document.getElementById('btn-jogar').addEventListener('click', () => {
+  document.getElementById('tela-inicial').classList.add('oculto');
+  document.getElementById('area-jogo').classList.remove('oculto');
+  iniciarNovaPartida();
+});
 
 document.getElementById('btn-revelar').addEventListener('click', () => {
   if (!itemAtual) return;

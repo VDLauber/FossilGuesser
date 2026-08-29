@@ -40,6 +40,36 @@ body {
 }
 
 /* ============================================================
+   TELA INICIAL
+   ============================================================ */
+#tela-inicial {
+  background-color: var(--estrato-1);
+  border: 1px solid var(--estrato-2);
+  border-radius: 10px;
+  padding: 60px 20px;
+  text-align: center;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+  margin-top: 10vh;
+}
+
+#tela-inicial h1 {
+  font-family: var(--fonte-placa);
+  font-weight: 800;
+  font-size: 3rem;
+  margin: 0 0 10px 0;
+  color: var(--marfim-osso);
+  letter-spacing: -0.01em;
+}
+
+#tela-inicial h1 span { color: var(--ambar); }
+
+#btn-jogar {
+  font-size: 1.2rem;
+  padding: 14px 40px;
+  margin-top: 20px;
+}
+
+/* ============================================================
    PLACA / CABEÇALHO
    ============================================================ */
 .placa {
@@ -134,11 +164,11 @@ body {
    CARTÃO PRINCIPAL
    ============================================================ */
 #game-card {
-  position: relative; /* FUNDAMENTAL para a tag flutuar */
+  position: relative;
   background-color: var(--estrato-1);
   border: 1px solid var(--estrato-2);
   border-radius: 10px;
-  padding: 30px 20px 24px; /* Mais espaço no topo para não bater na tag */
+  padding: 30px 20px 24px;
   box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
 }
 
@@ -329,15 +359,19 @@ button:focus-visible { outline: 2px solid var(--marfim-osso); outline-offset: 2p
   color: var(--estrato-3); margin-bottom: 4px;
 }
 
-.pontos-tentativa { display: flex; gap: 5px; }
-
-.pontos-tentativa .ponto {
-  width: 9px; height: 9px; border-radius: 50%;
-  background: var(--ambar); display: inline-block;
+.pontos-tentativa { 
+  display: flex; 
+  gap: 5px; 
+  font-size: 1.1rem; 
 }
 
-.pontos-tentativa .ponto.gasto {
-  background: transparent; border: 1px solid var(--estrato-3);
+.ponto-tentativa {
+  transition: all 0.3s ease;
+}
+
+.ponto-tentativa.gasto {
+  opacity: 0.2;
+  filter: grayscale(100%);
 }
 
 .cronometro-rodada {
