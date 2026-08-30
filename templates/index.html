@@ -39,7 +39,7 @@
       <ul class="tela-inicial-regras">
         <li><span class="regra-icone" aria-hidden="true">❤️</span> 3 chances por rodada</li>
         <li><span class="regra-icone" aria-hidden="true">⚡</span> bônus por velocidade</li>
-        <li><span class="regra-icone" aria-hidden="true">🔥</span> sequência de partidas vencidas</li>
+        <li><span class="regra-icone" aria-hidden="true">🏁</span> partida de 10 rodadas</li>
       </ul>
 
       <button id="btn-jogar" disabled>
@@ -57,7 +57,7 @@
       <header class="placa">
         <div class="placa-topo">
           <span class="selo">SÍTIO ATIVO</span>
-          <span class="selo selo-ambar" id="rodada-num">#001</span>
+          <span class="selo selo-ambar" id="rodada-num">#01 / 10</span>
         </div>
 
         <h1>Fossil<span>Guesser</span></h1>
@@ -74,9 +74,9 @@
 
           <div class="placar-divisor" aria-hidden="true"></div>
 
-          <div class="placar-item" title="partidas vencidas seguidas (reinicia se perder)">
-            <span class="placar-rotulo">Sequência</span>
-            <strong id="sequencia">0</strong>
+          <div class="placar-item" title="fósseis identificados corretamente na run">
+            <span class="placar-rotulo">Acertos</span>
+            <strong id="acertos-run">0/10</strong>
           </div>
         </div>
       </header>
@@ -158,6 +158,31 @@
 
       </main>
 
+    </div>
+
+    <!-- ==================== MODAL RESULTADO FINAL DA RUN ==================== -->
+    <div id="modal-resultado-run" class="modal-overlay oculto">
+      <div class="modal-card">
+        <span class="selo selo-ambar">EXPEDIÇÃO FINALIZADA</span>
+        <h2 class="modal-titulo">RUN CONCLUÍDA!</h2>
+        
+        <div class="modal-stats">
+          <div class="stat-box">
+            <span class="stat-label">ACERTOS</span>
+            <span id="resultado-acertos" class="stat-valor">0 / 10</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PONTUAÇÃO FINAL</span>
+            <span id="resultado-pontos" class="stat-valor">0</span>
+          </div>
+        </div>
+
+        <p id="resultado-mensagem" class="modal-mensagem">Excelente escavação!</p>
+
+        <button id="btn-jogar-novamente" class="btn-block">
+          ⛏️ JOGAR NOVAMENTE
+        </button>
+      </div>
     </div>
 
     <!-- ==================== CURIOSIDADE ==================== -->

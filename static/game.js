@@ -4,10 +4,10 @@ const MAX_TENTATIVAS = 3;
 // COMPOSIÇÃO FIXA DA PARTIDA (Total: 10 Rounds)
 // ------------------------------------------------------------------
 const COMPOSICAO_PARTIDA = [
-  { nivel: "facil",         quantidade: 4 },
-  { nivel: "medio",         quantidade: 3 },
-  { nivel: "dificil",       quantidade: 2 },
-  { nivel: "impossivel",    quantidade: 1 },
+  { nivel: "facil",         quantidade: 4 }, // Rounds 1, 2, 3, 4
+  { nivel: "medio",         quantidade: 3 }, // Rounds 5, 6, 7
+  { nivel: "dificil",       quantidade: 2 }, // Rounds 8, 9
+  { nivel: "impossivel",    quantidade: 1 }, // Round 10
 ];
 
 // ------------------------------------------------------------------
@@ -29,6 +29,8 @@ let tentativasRestantes = MAX_TENTATIVAS;
 let pontuacaoTotal = 0;
 let sequencia = 0;
 let rodadaAtual = 0;
+let acertosRun = 0;
+let errosRun = 0;
 let filaPartida = [];
 let estadoPartida = 'esperando_inicio';
 let inicioRodadaTimestamp = 0;
@@ -50,16 +52,10 @@ function construirFilaPartida() {
   const fila = [];
   
   for (const { nivel, quantidade } of COMPOSICAO_PARTIDA) {
-    // Seleciona animais da dificuldade atual que AINDA NÃO foram usados na partida
     const pool = descobertas.filter(d => d.dificuldade === nivel && !descobertasUsadas.has(d.id));
-
-    // Embaralha e seleciona a quantidade exata necessária para a rodada
     const selecionados = embaralhar(pool).slice(0, quantidade);
     
-    // Adiciona os IDs selecionados na memória de bloqueio da partida atual
     selecionados.forEach(d => descobertasUsadas.add(d.id));
-    
-    // Adiciona os animais na fila principal
     fila.push(...selecionados);
   }
   
@@ -107,23 +103,34 @@ function configurarAtalhos() {
       validarResposta();
     }
   });
+
+  const btnJogarNovamente = document.getElementById('btn-jogar-novamente');
+  if (btnJogarNovamente) {
+    btnJogarNovamente.addEventListener('click', () => {
+      ocultarTelaResultadoFinal();
+      iniciarNovaPartida();
+    });
+  }
 }
 
 function iniciarNovaPartida() {
-  // NOVA REGRA: Limpa a memória de repetição sempre que uma nova partida começa
   descobertasUsadas.clear(); 
   
   filaPartida = construirFilaPartida();
   rodadaAtual = 0;
   pontuacaoTotal = 0;
+  acertosRun = 0;
+  errosRun = 0;
   estadoPartida = 'jogando';
+  
+  ocultarTelaResultadoFinal();
   atualizarPlacar();
   proximaRodada();
 }
 
 function proximaRodada() {
-  if (rodadaAtual >= filaPartida.length) {
-    iniciarNovaPartida();
+  if (rodadaAtual >= 10 || rodadaAtual >= filaPartida.length) {
+    exibirTelaResultadoFinal();
     return;
   }
 
@@ -133,7 +140,7 @@ function proximaRodada() {
   tentativasRestantes = MAX_TENTATIVAS;
 
   document.getElementById('descoberta-titulo').innerText = `Descoberta #${itemAtual.id}`;
-  document.getElementById('rodada-num').innerText = `#${String(rodadaAtual).padStart(2, '0')}/${filaPartida.length}`;
+  document.getElementById('rodada-num').innerText = `#${String(rodadaAtual).padStart(2, '0')}/10`;
   document.getElementById('pistas-container').innerHTML = '';
   document.getElementById('resposta-input').value = '';
   document.getElementById('resposta-input').disabled = false;
@@ -142,7 +149,12 @@ function proximaRodada() {
 
   document.getElementById('feedback').className = 'oculto';
   document.getElementById('btn-proxima').classList.add('oculto');
-  document.getElementById('btn-proxima').innerText = "próxima escavação →";
+  
+  if (rodadaAtual === 10) {
+    document.getElementById('btn-proxima').innerText = "Ver Resultado Final 🏆";
+  } else {
+    document.getElementById('btn-proxima').innerText = "próxima escavação →";
+  }
 
   document.getElementById('btn-confirmar').classList.remove('oculto');
   document.getElementById('btn-revelar').classList.remove('oculto');
@@ -167,7 +179,7 @@ function revelarProximaPista() {
 }
 
 // ------------------------------------------------------------------
-// Cronômetro de reação (pro bônus de velocidade)
+// Cronômetro de reação
 // ------------------------------------------------------------------
 function iniciarCronometroRodada() {
   inicioRodadaTimestamp = performance.now();
@@ -197,8 +209,9 @@ function validarResposta() {
 
   if (acertou) {
     pararCronometro();
+    acertosRun++;
+    
     const tempoDecorridoSegundos = (performance.now() - inicioRodadaTimestamp) / 1000;
-
     const pontosBase = Math.max(20, 100 - (indicePistaAtual - 1) * 20);
     const elegivelBonus = indicePistaAtual <= 2 && tempoDecorridoSegundos <= 5;
     const bonusVelocidade = elegivelBonus ? calcularBonusVelocidade(tempoDecorridoSegundos) : 0;
@@ -212,19 +225,9 @@ function validarResposta() {
     }
     mensagem += `\n\n💡 Curiosidade: ${itemAtual.curiosidade}`;
 
-    const partidaCompleta = rodadaAtual >= filaPartida.length;
-    if (partidaCompleta) {
-      sequencia++;
-      estadoPartida = 'vencida';
-      mensagem = `🏆 PARTIDA VENCIDA! Sequência: ${sequencia}\n\n${mensagem}`;
-    }
-
     atualizarPlacar();
     finalizarRodada(true, mensagem);
 
-    if (partidaCompleta) {
-      document.getElementById('btn-proxima').innerText = "Nova Partida 🔄";
-    }
   } else {
     tentativasRestantes--;
     document.getElementById('tentativas').innerText = tentativasRestantes;
@@ -232,11 +235,10 @@ function validarResposta() {
 
     if (tentativasRestantes <= 0) {
       pararCronometro();
-      sequencia = 0;
-      estadoPartida = 'perdida';
+      errosRun++;
+      
       atualizarPlacar();
-      finalizarRodada(false, `💀 FIM DE JOGO!\nSuas chances acabaram. A resposta era: ${itemAtual.nome}`);
-      document.getElementById('btn-proxima').innerText = "Jogar Novamente 🔄";
+      finalizarRodada(false, `💀 FIM DAS TENTATIVAS!\nA resposta era: ${itemAtual.nome}\n\n💡 Curiosidade: ${itemAtual.curiosidade}`);
     } else {
       mostrarAvisoTentativa();
     }
@@ -288,6 +290,44 @@ function atualizarPlacar() {
 }
 
 // ------------------------------------------------------------------
+// TELA FINAL DA RUN
+// ------------------------------------------------------------------
+function exibirTelaResultadoFinal() {
+  estadoPartida = 'concluida';
+  
+  const modal = document.getElementById('modal-resultado-run');
+  const acertosEl = document.getElementById('resultado-acertos');
+  const pontosEl = document.getElementById('resultado-pontos');
+  const mensagemEl = document.getElementById('resultado-mensagem');
+
+  if (acertosEl) acertosEl.innerText = `${acertosRun} / 10`;
+  if (pontosEl) pontosEl.innerText = pontuacaoTotal.toLocaleString();
+
+  if (mensagemEl) {
+    if (acertosRun === 10) {
+      mensagemEl.innerText = "🏆 ESCAVAÇÃO PERFEITA! Você é um mestre paleontólogo!";
+    } else if (acertosRun >= 7) {
+      mensagemEl.innerText = "🦴 Excelente escavação! Grandes fósseis foram catalogados.";
+    } else if (acertosRun >= 4) {
+      mensagemEl.innerText = "⛏️ Boa escavação! Você encontrou boas relíquias.";
+    } else {
+      mensagemEl.innerText = "📜 Foi uma expedição difícil. Treine mais para a próxima!";
+    }
+  }
+
+  if (modal) {
+    modal.classList.remove('oculto');
+  }
+}
+
+function ocultarTelaResultadoFinal() {
+  const modal = document.getElementById('modal-resultado-run');
+  if (modal) {
+    modal.classList.add('oculto');
+  }
+}
+
+// ------------------------------------------------------------------
 // EVENT LISTENERS E INICIALIZAÇÃO
 // ------------------------------------------------------------------
 
@@ -317,8 +357,8 @@ document.getElementById('btn-confirmar').addEventListener('click', () => {
 });
 
 document.getElementById('btn-proxima').addEventListener('click', () => {
-  if (estadoPartida !== 'jogando') {
-    iniciarNovaPartida();
+  if (rodadaAtual >= 10) {
+    exibirTelaResultadoFinal();
   } else {
     proximaRodada();
   }

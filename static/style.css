@@ -450,6 +450,12 @@ button:hover { background-color: var(--ambar-claro); }
 button:active { transform: translateY(1px); }
 button:focus-visible { outline: 2px solid var(--marfim-osso); outline-offset: 2px; }
 
+.btn-block {
+  width: 100%;
+  font-size: 1.1rem;
+  padding: 14px;
+}
+
 /* ============================================================
    TENTATIVAS
    ============================================================ */
@@ -507,6 +513,89 @@ button:focus-visible { outline: 2px solid var(--marfim-osso); outline-offset: 2p
 .oculto { display: none !important; }
 
 /* ============================================================
+   MODAL RESULTADO FINAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(34, 24, 18, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.modal-overlay.oculto {
+  display: none !important;
+}
+
+.modal-card {
+  background-color: var(--estrato-1);
+  border: 1px solid var(--ambar);
+  border-radius: 10px;
+  padding: 36px 24px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+  animation: modal-surgir 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modal-surgir {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-titulo {
+  font-family: var(--fonte-placa);
+  font-size: 2rem;
+  color: var(--marfim-osso);
+  margin: 16px 0 24px;
+  letter-spacing: -0.01em;
+}
+
+.modal-stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  flex: 1;
+  background-color: var(--solo-profundo);
+  border: 1px solid var(--estrato-2);
+  border-radius: 8px;
+  padding: 16px 8px;
+}
+
+.stat-label {
+  display: block;
+  font-family: var(--fonte-mono);
+  font-size: 0.65rem;
+  color: var(--estrato-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.stat-valor {
+  font-family: var(--fonte-placa);
+  font-size: 1.6rem;
+  color: var(--ambar-claro);
+  font-weight: 800;
+}
+
+.modal-mensagem {
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  color: var(--marfim-osso);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+/* ============================================================
    RODAPÉ FIXO
    ============================================================ */
 .rodape {
@@ -549,4 +638,5 @@ button:focus-visible { outline: 2px solid var(--marfim-osso); outline-offset: 2p
   input.input-erro, .pista { animation: none; }
   button { transition: none; }
   .rodape-texto { animation: none; padding-left: 10px; }
+  .modal-card { animation: none; }
 }
