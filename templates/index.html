@@ -28,9 +28,26 @@
 
     <!-- ==================== TELA INICIAL ==================== -->
     <div id="tela-inicial">
+      <div class="placa-topo">
+        <span class="selo" id="selo-contagem">carregando…</span>
+        <span class="selo selo-ambar">10 RODADAS</span>
+      </div>
+
       <h1>Fossil<span>Guesser</span></h1>
       <p class="subtitulo">escave as pistas. nomeie a descoberta.</p>
-      <button id="btn-jogar">Jogar</button>
+
+      <ul class="tela-inicial-regras">
+        <li><span class="regra-icone" aria-hidden="true">❤️</span> 3 chances por rodada</li>
+        <li><span class="regra-icone" aria-hidden="true">⚡</span> bônus por velocidade</li>
+        <li><span class="regra-icone" aria-hidden="true">🔥</span> sequência de partidas vencidas</li>
+      </ul>
+
+      <button id="btn-jogar" disabled>
+        <span class="spinner-jogar" aria-hidden="true"></span>
+        preparando o sítio…
+      </button>
+
+      <p id="tela-inicial-erro" class="tela-inicial-erro oculto"></p>
     </div>
 
     <!-- ==================== ÁREA DO JOGO ==================== -->

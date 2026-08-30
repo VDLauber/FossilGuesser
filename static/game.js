@@ -1,14 +1,13 @@
 const MAX_TENTATIVAS = 3;
 
 // ------------------------------------------------------------------
-// COMPOSIÇÃO FIXA DA PARTIDA
+// COMPOSIÇÃO FIXA DA PARTIDA (Total: 10 Rounds)
 // ------------------------------------------------------------------
 const COMPOSICAO_PARTIDA = [
-  { nivel: "facil",         quantidade: 3 },
-  { nivel: "medio",         quantidade: 2 },
-  { nivel: "medio_dificil", quantidade: 2 },
+  { nivel: "facil",         quantidade: 4 },
+  { nivel: "medio",         quantidade: 3 },
   { nivel: "dificil",       quantidade: 2 },
-  { nivel: "muito_dificil", quantidade: 1 },
+  { nivel: "impossivel",    quantidade: 1 },
 ];
 
 // ------------------------------------------------------------------
@@ -31,9 +30,12 @@ let pontuacaoTotal = 0;
 let sequencia = 0;
 let rodadaAtual = 0;
 let filaPartida = [];
-let estadoPartida = 'esperando_inicio'; // Atualizado para esperar o botão jogar
+let estadoPartida = 'esperando_inicio';
 let inicioRodadaTimestamp = 0;
 let intervaloCronometro = null;
+
+// MEMÓRIA DA RUN: Evita repetições de animais na mesma partida
+let descobertasUsadas = new Set();
 
 function embaralhar(lista) {
   const copia = [...lista];
@@ -46,15 +48,29 @@ function embaralhar(lista) {
 
 function construirFilaPartida() {
   const fila = [];
+  
   for (const { nivel, quantidade } of COMPOSICAO_PARTIDA) {
-    const pool = descobertas.filter(d => d.dificuldade === nivel);
-    fila.push(...embaralhar(pool).slice(0, quantidade));
+    // Seleciona animais da dificuldade atual que AINDA NÃO foram usados na partida
+    const pool = descobertas.filter(d => d.dificuldade === nivel && !descobertasUsadas.has(d.id));
+
+    // Embaralha e seleciona a quantidade exata necessária para a rodada
+    const selecionados = embaralhar(pool).slice(0, quantidade);
+    
+    // Adiciona os IDs selecionados na memória de bloqueio da partida atual
+    selecionados.forEach(d => descobertasUsadas.add(d.id));
+    
+    // Adiciona os animais na fila principal
+    fila.push(...selecionados);
   }
+  
   return fila;
 }
 
 async function carregarJogo() {
-  const titulo = document.getElementById('descoberta-titulo');
+  const botao = document.getElementById('btn-jogar');
+  const seloContagem = document.getElementById('selo-contagem');
+  const erroEl = document.getElementById('tela-inicial-erro');
+
   try {
     const resp = await fetch('/api/descobertas');
     if (!resp.ok) throw new Error(`status ${resp.status}`);
@@ -63,18 +79,24 @@ async function carregarJogo() {
       throw new Error('lista de descobertas vazia');
     }
     configurarAtalhos();
-    
-    // Removido iniciarNovaPartida(); para aguardar o clique no botão "Jogar"
-    
+
+    if (seloContagem) seloContagem.textContent = `🦴 ${descobertas.length} DESCOBERTAS`;
+    if (botao) {
+      botao.disabled = false;
+      botao.innerHTML = '⛏️ Jogar';
+    }
+    if (erroEl) erroEl.classList.add('oculto');
   } catch (erro) {
     console.error('Falha ao carregar o jogo:', erro);
-    titulo.innerText = 'não foi possível carregar';
-    document.getElementById('btn-revelar').classList.add('oculto');
-    document.getElementById('btn-confirmar').classList.add('oculto');
-    document.getElementById('resposta-input').disabled = true;
-    const feedback = document.getElementById('feedback');
-    feedback.innerText = '⚠️ Não conseguimos escavar os dados agora. Verifique o servidor e recarregue a página.';
-    feedback.className = 'erro';
+    if (seloContagem) seloContagem.textContent = '⚠️ indisponível';
+    if (botao) {
+      botao.disabled = true;
+      botao.innerHTML = 'não foi possível carregar';
+    }
+    if (erroEl) {
+      erroEl.textContent = 'Não conseguimos escavar os dados agora. Verifique o servidor e recarregue a página.';
+      erroEl.classList.remove('oculto');
+    }
   }
 }
 
@@ -88,6 +110,9 @@ function configurarAtalhos() {
 }
 
 function iniciarNovaPartida() {
+  // NOVA REGRA: Limpa a memória de repetição sempre que uma nova partida começa
+  descobertasUsadas.clear(); 
+  
   filaPartida = construirFilaPartida();
   rodadaAtual = 0;
   pontuacaoTotal = 0;
@@ -209,10 +234,8 @@ function validarResposta() {
       pararCronometro();
       sequencia = 0;
       estadoPartida = 'perdida';
-
       atualizarPlacar();
       finalizarRodada(false, `💀 FIM DE JOGO!\nSuas chances acabaram. A resposta era: ${itemAtual.nome}`);
-
       document.getElementById('btn-proxima').innerText = "Jogar Novamente 🔄";
     } else {
       mostrarAvisoTentativa();
@@ -251,7 +274,7 @@ function atualizarPontosTentativa() {
     ponto.className = i < tentativasRestantes
       ? 'ponto-tentativa ativo'
       : 'ponto-tentativa gasto';
-    ponto.innerText = '❤️'; // Usa o emoji de coração
+    ponto.innerText = '❤️'; 
     container.appendChild(ponto);
   }
 }
@@ -269,8 +292,18 @@ function atualizarPlacar() {
 // ------------------------------------------------------------------
 
 document.getElementById('btn-jogar').addEventListener('click', () => {
-  document.getElementById('tela-inicial').classList.add('oculto');
-  document.getElementById('area-jogo').classList.remove('oculto');
+  if (descobertas.length === 0) return;
+
+  const telaInicial = document.getElementById('tela-inicial');
+  const areaJogo = document.getElementById('area-jogo');
+
+  telaInicial.classList.add('tela-saindo');
+  setTimeout(() => {
+    telaInicial.classList.add('oculto');
+    areaJogo.classList.remove('oculto');
+    requestAnimationFrame(() => areaJogo.classList.add('tela-visivel'));
+  }, 220);
+
   iniciarNovaPartida();
 });
 

@@ -46,27 +46,128 @@ body {
   background-color: var(--estrato-1);
   border: 1px solid var(--estrato-2);
   border-radius: 10px;
-  padding: 60px 20px;
+  padding: 44px 24px 36px;
   text-align: center;
   box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
   margin-top: 10vh;
+  position: relative;
+  animation: surgir-tela 0.5s ease-out;
+}
+
+#tela-inicial::after {
+  content: "";
+  position: absolute;
+  left: 12%; right: 12%; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ambar), transparent);
+}
+
+@keyframes surgir-tela {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#tela-inicial .placa-topo {
+  margin-bottom: 18px;
 }
 
 #tela-inicial h1 {
   font-family: var(--fonte-placa);
   font-weight: 800;
-  font-size: 3rem;
-  margin: 0 0 10px 0;
+  font-size: 2.8rem;
+  margin: 0 0 8px 0;
   color: var(--marfim-osso);
   letter-spacing: -0.01em;
 }
 
 #tela-inicial h1 span { color: var(--ambar); }
 
+#tela-inicial .subtitulo { margin-bottom: 26px; }
+
+.tela-inicial-regras {
+  list-style: none;
+  margin: 0 0 30px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 260px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+.tela-inicial-regras li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--fonte-mono);
+  font-size: 0.78rem;
+  color: var(--marfim-osso);
+  background: var(--solo-profundo);
+  border: 1px solid var(--estrato-2);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.regra-icone { font-size: 1rem; line-height: 1; }
+
 #btn-jogar {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   padding: 14px 40px;
-  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#btn-jogar:disabled {
+  background-color: var(--estrato-2);
+  color: var(--estrato-3);
+  cursor: wait;
+}
+
+#btn-jogar:disabled:hover { background-color: var(--estrato-2); }
+
+.spinner-jogar {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(122, 95, 66, 0.5);
+  border-top-color: var(--estrato-3);
+  border-radius: 50%;
+  animation: girar-spinner 0.7s linear infinite;
+}
+
+#btn-jogar:not(:disabled) .spinner-jogar { display: none; }
+
+@keyframes girar-spinner {
+  to { transform: rotate(360deg); }
+}
+
+.tela-inicial-erro {
+  margin: 16px auto 0;
+  max-width: 300px;
+  font-family: var(--fonte-mono);
+  font-size: 0.7rem;
+  color: var(--oxido);
+  line-height: 1.5;
+}
+
+/* ---- transição entre tela inicial e jogo ---- */
+#tela-inicial.tela-saindo {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#area-jogo {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+#area-jogo.tela-visivel { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  #tela-inicial { animation: none; }
+  .spinner-jogar { animation: none; }
 }
 
 /* ============================================================
